@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+    <title>Patterns: your money habits, learned</title>
+    <script>
+      // Apply the saved theme before first paint to avoid a light-theme flash.
+      (function () {
+        try {
+          var saved = localStorage.getItem('budget_theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {}
+      }());
+    </script>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="ds-topbar">
+      <div class="brand-lockup"><span class="brand-dot"></span><span>Patterns</span></div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost icon-btn" id="edit-setup" aria-label="Settings" title="Settings" hidden>
+          <span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="ds-main">
+      <!-- First-time setup, also reused to edit the setup later -->
+      <section id="setup" hidden>
+        <div class="ds-intro" id="setup-intro">
+          <p class="ds-eyebrow">Welcome</p>
+          <h1 class="page-title">Set up your dashboard</h1>
+          <p class="intro-text">Tell the app how you get paid. Everything else it learns from the bank CSV you import.</p>
+        </div>
+        <div class="settings-head" id="settings-head" hidden>
+          <button type="button" class="sheet-back" id="setup-back" aria-label="Back to your feed">‹</button>
+          <h1 class="settings-title">Settings</h1>
+        </div>
+
+        <div class="amber-tabs setup-form" id="setup-tabs">
+          <div class="amber-tab-list" role="tablist" aria-label="Settings">
+            <button class="amber-tab is-active" type="button" id="setup-tab-budget" role="tab" aria-selected="true" aria-controls="setup-panel-budget" tabindex="0">You</button>
+            <button class="amber-tab" type="button" id="setup-tab-goals" role="tab" aria-selected="false" aria-controls="setup-panel-goals" tabindex="-1">Goals</button>
+            <button class="amber-tab" type="button" id="setup-tab-data" role="tab" aria-selected="false" aria-controls="setup-panel-data" tabindex="-1">Data</button>
+          </div>
+
+          <form id="setup-form" class="setup-form" novalidate>
+            <div class="amber-tab-panel" id="setup-panel-budget" role="tabpanel" aria-labelledby="setup-tab-budget" tabindex="0">
+              <div class="amber-form">
+                <div class="amber-form-section">
+                  <div class="amber-form-header">How you get paid</div>
+                  <div class="amber-form-group">
+                    <div class="amber-form-row">
+                      <label class="amber-form-label" for="setup-period">Look at</label>
+                      <select class="amber-control" id="setup-period">
+                        <option value="monthly">Monthly</option>
+                        <option value="paycheck">Per paycheck</option>
+                      </select>
+                    </div>
+                    <div class="amber-form-row" id="setup-frequency-row" hidden>
+                      <label class="amber-form-label" for="setup-frequency">Paid</label>
+                      <select class="amber-control" id="setup-frequency">
+                        <option value="monthly">Once a month</option>
+                        <option value="semimonthly">Twice a month</option>
+                        <option value="biweekly">Every 2 weeks</option>
+                        <option value="weekly">Every week</option>
+                        <option value="every4weeks">Every 4 weeks</option>
+                      </select>
+                    </div>
+                    <div class="amber-form-row" id="setup-day-row" hidden>
+                      <label class="amber-form-label" for="setup-day" id="setup-day-label">Payday</label>
+                      <span class="amber-form-affix">day</span>
+                      <input class="amber-control" type="number" id="setup-day" min="1" max="31" step="1" inputmode="numeric" placeholder="25">
+                    </div>
+                    <div class="amber-form-row" id="setup-day2-row" hidden>
+                      <label class="amber-form-label" for="setup-day2">Second payday</label>
+                      <span class="amber-form-affix">day</span>
+                      <input class="amber-control" type="number" id="setup-day2" min="1" max="31" step="1" inputmode="numeric" placeholder="10">
+                    </div>
+                    <div class="amber-form-row" id="setup-start-row" hidden>
+                      <label class="amber-form-label" for="setup-start" id="setup-start-label">Payday</label>
+                      <input class="amber-control" type="date" id="setup-start">
+                    </div>
+                    <div class="amber-form-row">
+                      <label class="amber-form-label" for="setup-currency">Currency</label>
+                      <input class="amber-control" type="text" id="setup-currency" maxlength="4" placeholder="€">
+                    </div>
+                  </div>
+                  <p class="amber-form-footer" id="setup-income-hint"></p>
+                </div>
+              </div>
+              <div class="amber-form">
+                <div class="amber-form-section">
+                  <div class="amber-form-header">Savings (optional)</div>
+                  <div class="amber-form-group">
+                    <div class="amber-form-row">
+                      <label class="amber-form-label" for="setup-balance">Saved now</label>
+                      <span class="amber-form-affix" id="setup-balance-currency"></span>
+                      <input class="amber-control" type="number" id="setup-balance" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+                    </div>
+                    <div class="amber-form-row">
+                      <label class="amber-form-label" for="setup-balance-date">As of</label>
+                      <input class="amber-control" type="date" id="setup-balance-date">
+                    </div>
+                  </div>
+                  <p class="amber-form-footer">Your bank file has no balance. With it, the app shows how many months your savings would last. Later transfers to savings are added for you.</p>
+                </div>
+              </div>
+              <div class="amber-form">
+                <div class="amber-form-section">
+                  <div class="amber-form-header">Appearance</div>
+                  <div class="amber-form-group">
+                    <div class="amber-form-row">
+                      <label class="amber-form-label" for="setup-theme">Theme</label>
+                      <select class="amber-control" id="setup-theme">
+                        <option value="system">Same as device</option>
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="amber-form" id="setup-checkins" hidden>
+                <div class="amber-form-section">
+                  <div class="amber-form-header">Check-ins</div>
+                  <div class="amber-form-group">
+                    <div class="amber-form-row">
+                      <span class="row-text"><span>Reminders</span><small>A nudge when a usual pattern is about to repeat.</small></span>
+                      <button type="button" class="row-inline-btn" id="nudges-toggle">Turn on</button>
+                    </div>
+                    <div class="amber-form-row">
+                      <span class="row-text"><span>Weekly check-in</span><small>A quick look at your week, a few cards at a time.</small></span>
+                      <button type="button" class="row-inline-btn" id="weekly-open">Start</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="setup-actions" class="setup-form">
+              <p class="amber-form-footer amber-field-error" id="setup-error" role="alert" hidden></p>
+              <p class="amber-form-footer setup-saved" id="setup-saved" role="status" aria-live="polite"></p>
+              <button type="submit" class="btn btn-primary btn-block" id="setup-submit">Continue</button>
+            </div>
+          </form>
+
+
+          <div class="amber-tab-panel goals-panel" id="setup-panel-goals" role="tabpanel" aria-labelledby="setup-tab-goals" tabindex="0" hidden>
+            <div class="amber-form">
+              <div class="amber-form-section">
+                <div class="amber-form-header goal-head"><span>Save each month</span><span class="goal-share" id="goal-save-share"></span></div>
+                <div class="amber-form-group group-pad">
+                  <div class="amber-capsule-slider" id="goal-save" aria-label="Save each month">
+                    <div class="amber-capsule-fill"></div>
+                    <div class="amber-capsule-layer">
+                      <div class="amber-capsule-icon-box"><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span></div>
+                      <span class="amber-capsule-readout"></span>
+                    </div>
+                  </div>
+                  <p class="flow-sub goal-note" id="goal-save-note" aria-live="polite"></p>
+                  <button type="button" class="row-inline-btn goal-use" id="goal-save-use" hidden></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="amber-form">
+              <div class="amber-form-section">
+                <div class="amber-form-header">Spend less on</div>
+                <div class="amber-form-group group-pad">
+                  <p class="flow-sub goal-note" id="goal-limits-empty">Pick something to spend less on and set a monthly amount. You'll see how it goes on your dashboard, with a heads-up when you get close.</p>
+                  <ul class="goal-limits" id="goal-limits"></ul>
+                  <div class="amber-combo goal-pick" id="goal-pick">
+                    <label for="goal-pick-input">Add something to spend less on</label>
+                    <div class="amber-combo-anchor">
+                      <div class="amber-combo-input-row">
+                        <input class="amber-combo-input" id="goal-pick-input" type="text" role="combobox" aria-haspopup="listbox" aria-autocomplete="list" aria-expanded="false" aria-controls="goal-pick-list" aria-describedby="goal-pick-help" autocomplete="off" placeholder="Search a category or place…">
+                        <button class="amber-combo-clear" type="button" id="goal-pick-clear" aria-label="Clear search" title="Clear search" hidden><span aria-hidden="true">×</span></button>
+                      </div>
+                      <div class="amber-combo-list" id="goal-pick-list" role="listbox" aria-label="Categories and places" hidden></div>
+                      <p class="amber-combo-empty" id="goal-pick-empty" role="status" aria-live="polite" hidden>Nothing matches that search.</p>
+                    </div>
+                    <small id="goal-pick-help">Type to filter. Use ↑ and ↓ to browse, Enter to add.</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="amber-form">
+              <div class="amber-form-section">
+                <div class="amber-form-header">Income</div>
+                <div class="amber-form-group">
+                  <details class="goal-income">
+                    <summary class="amber-form-row row-btn"><span class="row-main" id="goal-income-sum">Income</span><span class="row-chev" aria-hidden="true">›</span></summary>
+                    <div class="amber-form-row">
+                      <label class="amber-form-label" for="alloc-income" id="alloc-income-label">Per month</label>
+                      <span class="amber-form-affix" id="alloc-income-currency"></span>
+                      <input class="amber-control" type="number" id="alloc-income" min="0" step="0.01" inputmode="decimal" placeholder="Automatic">
+                    </div>
+                    <p class="amber-form-row row-note" id="alloc-income-footer"></p>
+                  </details>
+                </div>
+                <p class="amber-form-footer">Goals save as you change them.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="amber-tab-panel data-panel" id="setup-panel-data" role="tabpanel" aria-labelledby="setup-tab-data" tabindex="0" hidden>
+            <!-- Your data: the pipeline and what it learned, one story. -->
+            <div class="amber-form learned-section" id="pipe">
+              <div class="amber-form-section">
+                <div class="amber-form-header" id="pipe-title">Your data</div>
+                <div class="amber-form-group group-pad">
+                  <p class="flow-sub" id="pipe-empty">Import a bank CSV and this shows what happens to it.</p>
+                  <div id="pipe-body" hidden>
+                    <div class="pipe-steps" id="pipe-steps" role="tablist" aria-label="Steps"></div>
+                    <div class="pipe-detail" id="pipe-detail" role="tabpanel" aria-live="polite"></div>
+                  </div>
+                </div>
+                <p class="amber-form-footer">Everything runs on this device. Tap a step to see what it does with your data.</p>
+              </div>
+              <div class="amber-form-section" id="learned-facts">
+                <div class="amber-form-header">What the app learned</div>
+                <div class="amber-form-group">
+                  <p class="amber-form-row row-note" id="taste-learned-summary"></p>
+                  <ul class="taste-list" id="taste-list"></ul>
+                  <button type="button" class="amber-form-row row-btn is-strong" id="taste-all" hidden>Show all</button>
+                  <button type="button" class="amber-form-row row-btn is-danger" id="taste-reset">Forget it and start fresh</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Import and backup: what's here, getting more in, keeping it safe. -->
+            <div class="amber-form" id="data-mine">
+              <div class="amber-form-section">
+                <div class="amber-form-header">Import and backup</div>
+                <div class="amber-form-group">
+                  <div class="amber-form-row">
+                    <span class="row-text"><strong id="data-count">No payments yet</strong><small id="data-range">Import a bank CSV to start.</small></span>
+                  </div>
+                  <button type="button" class="amber-form-row row-btn is-strong" id="open-import">
+                    <span class="row-icon li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1M8 8l4-4 4 4M12 4v12"/></svg></span>
+                    <span class="row-main">Import bank CSV</span>
+                    <span class="row-chev" aria-hidden="true">›</span>
+                  </button>
+                  <div class="amber-form-row" id="import-undo" hidden>
+                    <span class="row-main row-muted" id="import-undo-text"></span>
+                    <button type="button" class="row-inline-btn" id="import-undo-btn">Undo</button>
+                  </div>
+                  <button type="button" class="amber-form-row row-btn" id="backup-download">
+                    <span class="row-icon li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1M8 12l4 4 4-4M12 4v12"/></svg></span>
+                    <span class="row-main">Download backup</span>
+                  </button>
+                  <button type="button" class="amber-form-row row-btn" id="backup-database" hidden>
+                    <span class="row-icon li"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span>
+                    <span class="row-main">Download database (.sqlite)</span>
+                  </button>
+                  <button type="button" class="amber-form-row row-btn" id="backup-restore">
+                    <span class="row-icon li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></span>
+                    <span class="row-main">Restore from backup</span>
+                  </button>
+                  <input type="file" id="backup-file" accept="application/json,.json,.sqlite,.sqlite3,.db" hidden>
+                </div>
+                <p class="amber-form-footer" id="backup-note"></p>
+              </div>
+            </div>
+
+            <!-- Transactions are shown in step 1 (Import) of "Your data". They wait here, hidden, while another
+                 step is open, so the list keeps updating with your data. -->
+            <div id="data-lists-park" hidden>
+              <div class="pipe-lists" id="data-lists">
+                <div class="data-list" id="data-tx" aria-label="Transactions">
+                  <input class="tx-search" type="search" id="tx-search" placeholder="Search all transactions" aria-label="Search all transactions" autocomplete="off">
+                  <p class="tx-summary" id="tx-summary" role="status" aria-live="polite"></p>
+                  <ul class="tx-list" id="tx-list"></ul>
+                  <button type="button" class="btn btn-ghost btn-sm" id="tx-more" hidden>Show more</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bank CSV import -->
+      <section id="import" hidden>
+        <div class="ds-intro">
+          <p class="ds-eyebrow">Import</p>
+          <h1 class="page-title">Import bank CSV</h1>
+          <p class="intro-text">Choose a CSV export from your bank. Every transaction is added to the period its date falls in. Fixed costs like rent, bills and loans go to Needs, saving and investing to Savings, incoming payments become income, and the rest of your spending to Wants. Anything unclear comes up as a question in your feed.</p>
+        </div>
+
+        <div class="setup-form">
+          <div class="amber-form">
+            <div class="amber-form-section">
+              <div class="amber-form-header">File</div>
+              <button type="button" class="btn btn-secondary btn-block" id="import-choose">Choose CSV file</button>
+              <input type="file" id="import-file" accept=".csv,text/csv,text/plain" hidden>
+              <p class="amber-form-footer" id="import-file-name" role="status" aria-live="polite"></p>
+              <p class="amber-form-footer">Next time you can drop the file anywhere on the app, or share it to Patterns from your bank or Files app once it's installed. Files like your last one go straight in.</p>
+            </div>
+          </div>
+
+          <div id="import-details" class="setup-form" hidden>
+            <div class="amber-form">
+              <div class="amber-form-section">
+                <div class="amber-form-header">Columns</div>
+                <div class="amber-form-group">
+                  <div class="amber-form-row">
+                    <label class="amber-form-label" for="import-col-date">Date</label>
+                    <select class="amber-control" id="import-col-date"></select>
+                  </div>
+                  <div class="amber-form-row">
+                    <label class="amber-form-label" for="import-col-amount">Amount</label>
+                    <select class="amber-control" id="import-col-amount"></select>
+                  </div>
+                  <div class="amber-form-row">
+                    <label class="amber-form-label" for="import-col-type">Debit / credit</label>
+                    <select class="amber-control" id="import-col-type"></select>
+                  </div>
+                </div>
+                <p class="amber-form-footer" id="import-summary"></p>
+              </div>
+            </div>
+
+            <section class="entries-card" aria-labelledby="import-totals-title">
+              <h2 class="entries-title" id="import-totals-title">What will be imported</h2>
+              <div class="bucket-stats" id="import-totals"></div>
+              <ul class="import-notes" id="import-notes"></ul>
+            </section>
+          </div>
+
+          <p class="amber-form-footer amber-field-error" id="import-error" role="alert" hidden></p>
+          <button type="button" class="btn btn-primary btn-block" id="import-submit" disabled>Import</button>
+          <button type="button" class="btn btn-secondary btn-block" id="import-cancel">Cancel</button>
+        </div>
+      </section>
+
+      <!-- Home: four questions. Each answers in a sentence or two and opens in place for more detail. -->
+      <!-- Home: this period, your patterns and what changing them would do -->
+      <div id="app" class="home" hidden>
+        <section class="empty-card" id="empty-import" hidden>
+          <h2 class="entries-title">Start with your bank CSV</h2>
+          <p class="intro-text">Export your transactions from your bank's internet banking and import the file. You'll see where you stand, your patterns, what to watch out for and where you can improve. You can fix anything afterwards.</p>
+          <button type="button" class="btn btn-primary btn-block" id="empty-import-btn">Import bank CSV</button>
+        </section>
+
+        <section class="now" id="now" aria-labelledby="now-title" hidden>
+          <span class="eyebrow" id="now-eyebrow"></span>
+          <div class="now-big" id="now-big" hidden></div>
+          <h2 id="now-title"></h2>
+          <p id="now-text"></p>
+          <div class="now-actions" id="now-actions"></div>
+          <div class="now-live" id="live" hidden>
+            <h3 id="live-title"></h3>
+            <p class="live-text" id="live-text"></p>
+            <div class="live-hours" id="live-hours" role="img" hidden></div>
+            <div class="live-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+            <ul class="live-facts" id="live-facts"></ul>
+          </div>
+          <div class="now-safe" id="now-safe" hidden></div>
+        </section>
+
+        <section class="health" id="health" aria-labelledby="health-title" hidden>
+          <span class="eyebrow" id="health-eyebrow">Next best action</span>
+          <p class="health-done" id="health-done" hidden></p>
+          <button type="button" class="link-btn health-pattern" id="health-pattern" hidden></button>
+          <h2 id="health-title"></h2>
+          <p class="health-text" id="health-text"></p>
+          <p class="health-impact" id="health-impact" hidden></p>
+          <div class="health-progress health-metric" id="health-progress" hidden>
+            <div class="health-top"><strong id="health-progress-label"></strong><span id="health-progress-value"></span></div>
+            <div class="health-bar"><i id="health-progress-bar"></i></div>
+            <small id="health-progress-note"></small>
+          </div>
+          <div class="now-actions" id="health-actions"></div>
+          <p class="health-next" id="health-next" hidden></p>
+          <details class="health-more">
+            <summary class="health-head">
+              <span class="eyebrow">Financial health</span>
+              <span class="health-score"><b id="health-score"></b><span id="health-label"></span></span>
+            </summary>
+            <ul class="health-metrics" id="health-metrics"></ul>
+            <p class="health-note" id="health-score-note"></p>
+            <button type="button" class="link-btn" id="health-balance" hidden>Add your savings balance</button>
+          </details>
+        </section>
+
+        <section class="hero" id="hero" aria-labelledby="hero-period">
+          <div class="hero-top"><span class="eyebrow" id="hero-period"></span><span class="eyebrow" id="hero-asof"></span></div>
+          <div class="hero-big"><b id="hero-saved"></b><span>saved so far</span></div>
+          <p id="hero-text"></p>
+          <div class="hero-split" id="hero-split" role="img"></div>
+          <div class="hero-actions">
+            <button type="button" class="hero-btn ghost" id="hero-upload">Upload CSV</button>
+          </div>
+          <p class="hero-note" id="hero-upload-note"></p>
+          <details class="hero-more">
+            <summary id="hero-forecast-sum">Forecast</summary>
+            <div class="fc-summary" id="hero-forecast"></div>
+            <p class="hero-note" id="hero-forecast-note"></p>
+          </details>
+        </section>
+
+        <section class="bills" id="bills" aria-labelledby="bills-title" hidden>
+          <span class="eyebrow" id="bills-eyebrow"></span>
+          <h2 id="bills-title"></h2>
+          <p class="pc-text" id="bills-text"></p>
+          <div class="bills-line" id="bills-line"></div>
+          <ul class="bills-list" id="bills-list"></ul>
+        </section>
+
+        <section class="week" id="week" aria-labelledby="week-title" hidden>
+          <span class="eyebrow" id="week-eyebrow"></span>
+          <h2 id="week-title"></h2>
+          <p class="pc-text" id="week-text"></p>
+          <div class="pweek" id="week-days"></div>
+          <ul class="merchants" id="week-top"></ul>
+          <p class="pc-insight" id="week-watch" hidden></p>
+        </section>
+
+        <section class="plan" id="plan" aria-labelledby="plan-title" hidden>
+          <span class="eyebrow" id="plan-eyebrow"></span>
+          <h2 id="plan-title"></h2>
+          <p class="plan-hint">Swipe left to remove.</p>
+          <ul class="plan-list" id="plan-list"></ul>
+          <p class="plan-past" id="plan-past"></p>
+          <div class="plan-foot">
+            <button type="button" class="btn btn-secondary btn-sm" id="plan-change">Change plan</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="plan-stop">Stop plan</button>
+          </div>
+        </section>
+
+        <section class="patterns-section" id="patterns-section" aria-labelledby="story">
+          <span class="eyebrow" id="story-eyebrow"></span>
+          <p class="story" id="story"></p>
+          <div class="fchips" id="pattern-chips" role="group" aria-label="Filter patterns"></div>
+          <div class="feed" id="pattern-feed"></div>
+          <button type="button" class="more-btn" id="pattern-more"></button>
+          <div class="fchips jump" id="jump" role="group" aria-label="Open in your feed" hidden></div>
+          <button type="button" class="explore-btn" id="explore"><span><strong>Explore all transactions</strong><span>Search and dive into any merchant</span></span></button>
+          <p class="skipped-note" id="skipped-note" hidden></p>
+          <p class="taste-note" id="taste-note" hidden><span id="taste-text"></span> <button type="button" class="link-btn" id="taste-more">What I've learned</button></p>
+        </section>
+
+        <div id="section-park" hidden></div>
+
+        <section class="whatif" id="whatif" aria-labelledby="whatif-title" hidden>
+          <span class="eyebrow">What if</span>
+          <h2 id="whatif-title">3 ways to save more</h2>
+          <div class="wi-big"><b id="whatif-amount"></b><span id="whatif-sub"></span></div>
+          <div class="wi-track"><div class="wi-fill" id="whatif-fill"></div><div class="wi-likely" id="whatif-likely" title="What you'd likely save"></div><div class="wi-base" id="whatif-base"></div><div class="wi-mark" id="whatif-step" title="A realistic step"></div></div>
+          <div class="wi-scale" id="whatif-scale"></div>
+          <p class="wi-real" id="whatif-real" hidden></p>
+          <h3 class="rule-head" id="whatif-ideas-head">Tap to try it, swipe left to remove.</h3>
+          <ul class="wi-list" id="whatif-list"></ul>
+          <p class="wi-empty" id="whatif-empty" hidden>Everything worth trying is already in your plan.</p>
+          <div class="wi-goal"><span id="whatif-goal"></span><button type="button" class="btn btn-secondary btn-sm" id="whatif-goals">Change goals</button></div>
+        </section>
+      </div>
+    </main>
+
+    <section class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-head">
+        <button type="button" class="sheet-back" id="sheet-back" aria-label="Back"><span class="li" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span></button>
+        <h2 id="sheet-title"></h2>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </section>
+
+
+    <dialog class="sorter" id="oneoff" aria-labelledby="oneoff-name">
+      <div class="sorter-head">
+        <span class="sorter-progress" id="oneoff-progress"></span>
+        <button type="button" class="amber-alert-dismiss" id="oneoff-close" aria-label="Close">
+          <span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+        </button>
+      </div>
+      <div class="sorter-bar" aria-hidden="true"><span id="oneoff-bar-fill"></span></div>
+      <h2 class="sorter-name" id="oneoff-name"></h2>
+      <p class="sorter-meta" id="oneoff-meta"></p>
+      <p class="sorter-meta" id="oneoff-context"></p>
+      <p class="sorter-question">Will it come back?</p>
+      <div class="sorter-choices" id="oneoff-choices" role="group" aria-label="One-off or regular"></div>
+      <button type="button" class="btn btn-ghost btn-sm sorter-skip" id="oneoff-skip">Skip for now</button>
+    </dialog>
+
+    <dialog class="sorter weekly" id="weekly" aria-labelledby="weekly-title">
+      <div class="sorter-head">
+        <span class="sorter-progress" id="weekly-progress"></span>
+        <button type="button" class="amber-alert-dismiss" id="weekly-close" aria-label="Close">
+          <span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+        </button>
+      </div>
+      <div class="sorter-bar" aria-hidden="true"><span id="weekly-bar-fill"></span></div>
+      <h2 class="sorter-name" id="weekly-title"></h2>
+      <div class="weekly-body" id="weekly-body"></div>
+      <div class="weekly-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="weekly-skip">Skip</button>
+        <button type="button" class="btn btn-primary btn-sm" id="weekly-next">Next</button>
+      </div>
+    </dialog>
+
+    <div class="toast-stack" id="toasts" role="status" aria-live="polite"></div>
+
+    <!-- boot.js opens the SQLite database first, then loads the app's scripts in order (list in boot.js). -->
+    <script src="boot.js"></script>
+  </body>
+</html>

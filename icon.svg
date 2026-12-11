@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1D1D1F"/>
+  <!-- A repeating rhythm of bars: the same shape coming back, which is what a pattern is. -->
+  <g fill="#F5F3EF">
+    <rect x="118" y="236" width="40" height="120" rx="20"/>
+    <rect x="186" y="156" width="40" height="200" rx="20"/>
+    <rect x="254" y="236" width="40" height="120" rx="20"/>
+    <rect x="322" y="156" width="40" height="200" rx="20"/>
+  </g>
+  <circle cx="390" cy="336" r="20" fill="#F2B957"/>
+</svg>

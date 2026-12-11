@@ -1,0 +1,23 @@
+{
+  "name": "Patterns: your money habits, learned",
+  "short_name": "Patterns",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F5F7",
+  "theme_color": "#F5F5F7",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [{ "name": "file", "accept": ["text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel", ".csv"] }]
+    }
+  },
+  "file_handlers": [
+    { "action": "./index.html", "accept": { "text/csv": [".csv"] } }
+  ]
+}
